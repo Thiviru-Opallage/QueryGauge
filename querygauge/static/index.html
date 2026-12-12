@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d121b">
+  <title>QueryGauge — Benchmark Lab</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/lab.css">
+  <script type="module" src="/static/lab.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to benchmark</a>
+  <aside class="sidebar" aria-label="Workspace">
+    <a class="brand" href="/" aria-label="QueryGauge home">
+      <img width="39" height="39" alt="" src="/static/mark.svg">
+      <span>QueryGauge<small>PERFORMANCE LAB</small></span>
+    </a>
+    <div class="nav-wrap">
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a class="nav-link current" href="#main" aria-current="page"><i aria-hidden="true">◈</i> Benchmark lab</a>
+        <a class="nav-link" href="#results"><i aria-hidden="true">▤</i> Ticket response</a>
+        <a class="nav-link" href="/docs"><i aria-hidden="true">⌘</i> API reference</a>
+      </nav>
+    </div>
+    <div class="sidebar-end">
+      <a class="nav-link" href="https://github.com/Thiviru-Opallage/QueryGauge"><i aria-hidden="true">↗</i> GitHub repository</a>
+      <div class="environment"><span></span> SQLite demo dataset</div>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="topline"><span>Workspace <b>/</b> <strong>Benchmark lab</strong></span><a href="/docs">API docs <span aria-hidden="true">↗</span></a></div>
+    <div class="shell">
+      <header class="intro">
+        <div>
+          <div class="endpoint"><span>GET</span> /tickets</div>
+          <h1>Benchmark lab<span>.</span></h1>
+          <p>Inspect the support-ticket API and see how batching changes the cost of a request.</p>
+        </div>
+        <div class="budget-label"><span></span> Budget: 3 SQL statements</div>
+      </header>
+
+      <form id="request" class="request">
+        <div class="request-title"><span aria-hidden="true">&gt;_</span><div><strong>Request builder</strong><small>Compare both query paths on the same page.</small></div></div>
+        <div class="fields">
+          <label for="limit">Limit<input id="limit" name="limit" type="number" min="1" max="100" value="50" required></label>
+          <label for="offset">Offset<input id="offset" name="offset" type="number" min="0" max="9007199254740991" value="0" required></label>
+          <button class="run" type="submit"><span aria-hidden="true">▶</span> Run benchmark</button>
+        </div>
+      </form>
+      <p class="sr-only" id="loading" role="status"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section class="comparison" aria-label="Benchmark comparison">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h2>SQL statements per request</h2><p>Lower is better · One statement per database round trip</p></div><span class="chart-icon" aria-hidden="true">▥</span></div>
+          <div class="plot">
+            <div class="scale" aria-hidden="true"><span>0</span><span id="tick-one">15</span><span id="tick-two">30</span><span id="tick-three">45</span><span id="tick-four">60</span></div>
+            <div class="bar-row">
+              <div class="bar-caption"><span><i class="swatch baseline" aria-hidden="true"></i> Baseline <small>N+1</small></span><strong id="baseline-count">—</strong></div>
+              <div class="track"><div class="fill baseline" id="baseline-bar"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-caption"><span><i class="swatch batched" aria-hidden="true"></i> Optimized <small>Batched</small></span><strong id="optimized-count">—</strong></div>
+              <div class="track"><div class="fill batched" id="optimized-bar"></div></div>
+            </div>
+          </div>
+          <div class="chart-footer"><span aria-hidden="true">⌁</span> The optimized path loads comments for the entire page in one query.</div>
+        </article>
+        <article class="panel impact">
+          <div class="panel-heading"><div><h2>Query reduction</h2><p>Baseline vs. optimized</p></div><span class="chart-icon" aria-hidden="true">↘</span></div>
+          <p class="metric" id="reduction">—</p>
+          <p class="muted" id="saved">Waiting for statement counts</p>
+          <div class="impact-footer"><span id="budget-state" class="budget-label">Awaiting results</span><span id="budget-detail">—</span></div>
+        </article>
+      </section>
+
+      <section id="results" class="panel results" aria-labelledby="result-heading">
+        <div class="panel-heading">
+          <div><h2 id="result-heading">Ticket response</h2><p id="result-summary">Waiting for the benchmark</p></div>
+          <a id="api-link" class="raw-link" href="/tickets?limit=50&amp;offset=0">View JSON <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Ticket response table" tabindex="0"><table>
+          <thead><tr><th scope="col">Ticket</th><th scope="col">Subject</th><th scope="col">Latest comment</th></tr></thead>
+          <tbody id="tickets"><tr><td colspan="3" class="empty">Fetching ticket data…</td></tr></tbody>
+        </table></div>
+        <footer class="page-buttons"><button id="previous" type="button" disabled><span aria-hidden="true">←</span> Previous</button><span id="page-offset">Offset 0</span><button id="next" type="button" disabled>Next <span aria-hidden="true">→</span></button></footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
