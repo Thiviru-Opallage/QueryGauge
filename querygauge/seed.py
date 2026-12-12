@@ -69,4 +69,3 @@ def seed_demo(session: Session) -> None:
                     body="Investigating the archive request."),
         ]
     )
-    session.commit()
