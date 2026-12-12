@@ -1,7 +1,18 @@
+# Local Python and test tooling
 .venv/
 .test-tools/
 .test-runtime/
 __pycache__/
 .pytest_cache/
 *.py[cod]
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# SQLite data and transaction files
 *.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
