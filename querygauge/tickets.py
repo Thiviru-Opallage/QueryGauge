@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from querygauge.models import Comment, Ticket
@@ -37,3 +37,27 @@ def fetch_baseline(session: Session, limit: int, offset: int) -> list[TicketResp
         )
         responses.append(ticket_response(ticket, latest))
     return responses
+
+
+def fetch_optimized(session: Session, limit: int, offset: int) -> list[TicketResponse]:
+    tickets = list_tickets(session, limit, offset)
+    if not tickets:
+        return []
+
+    ranked = (
+        select(
+            Comment.id,
+            func.row_number()
+            .over(partition_by=Comment.ticket_id, order_by=COMMENT_ORDER)
+            .label("position"),
+        )
+        .where(Comment.ticket_id.in_([ticket.id for ticket in tickets]))
+        .subquery()
+    )
+    latest_comments = session.scalars(
+        select(Comment)
+        .join(ranked, Comment.id == ranked.c.id)
+        .where(ranked.c.position == 1)
+    )
+    by_ticket = {comment.ticket_id: comment for comment in latest_comments}
+    return [ticket_response(ticket, by_ticket.get(ticket.id)) for ticket in tickets]

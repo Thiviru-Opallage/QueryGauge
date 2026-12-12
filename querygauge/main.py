@@ -11,7 +11,7 @@ from querygauge.db import make_engine
 from querygauge.models import Base
 from querygauge.schemas import TicketResponse
 from querygauge.seed import seed_demo
-from querygauge.tickets import fetch_baseline
+from querygauge.tickets import fetch_optimized
 
 Limit = Annotated[int, Query(ge=1, le=100)]
 Offset = Annotated[int, Query(ge=0, le=2**63 - 1)]
@@ -32,7 +32,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     @app.get("/tickets", response_model=list[TicketResponse])
     def get_tickets(limit: Limit = 50, offset: Offset = 0) -> list[TicketResponse]:
         with Session(database) as session:
-            return fetch_baseline(session, limit, offset)
+            return fetch_optimized(session, limit, offset)
 
     return app
 
