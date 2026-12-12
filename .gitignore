@@ -1,0 +1,7 @@
+.venv/
+.test-tools/
+.test-runtime/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite3

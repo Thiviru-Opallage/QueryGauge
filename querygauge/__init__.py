@@ -1,0 +1,1 @@
+"""QueryGauge support-ticket benchmark."""
