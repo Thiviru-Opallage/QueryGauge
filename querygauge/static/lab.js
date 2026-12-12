@@ -48,6 +48,9 @@ function render(data, limit, offset, params) {
   const summary = tickets.length + (tickets.length === 1 ? " ticket returned" : " tickets returned");
   byId("result-summary").textContent = summary + " · Limit " + limit + " · Offset " + offset;
   byId("api-link").href = "/tickets?" + params;
+  const url = new URL(window.location.href);
+  url.search = params.toString();
+  history.replaceState(null, "", url);
   byId("page-offset").textContent = "Offset " + offset;
   loading.textContent = summary + ". " + optimized + " optimized SQL statements.";
   page = { limit, offset, size: tickets.length };
@@ -68,7 +71,7 @@ async function benchmark() {
   const offset = offsetInput.valueAsNumber;
   const params = new URLSearchParams({ limit, offset });
   try {
-    const response = await fetch("/lab/benchmark?" + params, { cache: "no-store" });
+    const response = await fetch("/lab/benchmark?" + params, { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error("Benchmark failed with status " + response.status);
     render(await response.json(), limit, offset, params);
   } catch {
@@ -96,4 +99,13 @@ form.addEventListener("submit", (event) => {
 });
 previous.addEventListener("click", () => navigate(-1));
 next.addEventListener("click", () => navigate(1));
+
+const incoming = new URLSearchParams(window.location.search);
+for (const input of [limitInput, offsetInput]) {
+  const value = incoming.get(input.name);
+  if (value !== null && /^\d+$/.test(value)) {
+    input.value = value;
+    if (!input.validity.valid) input.value = input.defaultValue;
+  }
+}
 benchmark();
